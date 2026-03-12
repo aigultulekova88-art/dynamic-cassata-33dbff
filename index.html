@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Білім берудегі ЖИ құралдары</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+<style>
+
+body{
+font-family:sans-serif;
+background:linear-gradient(135deg,#001f3f,#000814);
+color:white;
+min-height:100vh;
+}
+
+.card{
+background:white;
+color:black;
+max-width:650px;
+margin:auto;
+margin-top:30px;
+padding:30px;
+border-radius:20px;
+box-shadow:0 20px 40px rgba(0,0,0,0.4);
+}
+
+.star{
+font-size:34px;
+cursor:pointer;
+color:#ccc;
+transition:0.2s;
+}
+
+.star.active{
+color:#fbbf24;
+transform:scale(1.2);
+}
+
+.btn{
+background:#2563eb;
+color:white;
+padding:12px;
+width:100%;
+border-radius:10px;
+margin-top:10px;
+font-weight:600;
+}
+
+.btn2{
+background:#10b981;
+color:white;
+padding:10px;
+border-radius:10px;
+width:100%;
+margin-top:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card" id="formPage">
+
+<h1 class="text-xl font-bold text-center mb-4">
+
+Білім берудегі ЖИ құралдары <br> <span class="text-gray-500 text-sm">
+шабыт, жылдамдық, сапалы нәтиже </span>
+
+</h1>
+
+<form name="ai-feedback" method="POST" data-netlify="true">
+
+<input type="hidden" name="form-name" value="ai-feedback">
+
+<h3 class="font-semibold mt-3">Аты-жөні</h3>
+<input class="border p-2 w-full mb-2" name="Аты">
+
+<h3 class="font-semibold">Мектеп / ұйым</h3>
+<input class="border p-2 w-full mb-2" name="Мектеп">
+
+<h3 class="font-semibold">Пән</h3>
+<input class="border p-2 w-full mb-2" name="Пән">
+
+<h3 class="font-semibold mt-4">Жалпы бағалау</h3>
+
+<div id="stars" class="flex gap-2 text-center justify-center">
+
+<span class="star" data="1">⭐</span> <span class="star" data="2">⭐</span> <span class="star" data="3">⭐</span> <span class="star" data="4">⭐</span> <span class="star" data="5">⭐</span>
+
+</div>
+
+<input type="hidden" name="Баға" id="rating">
+
+<h3 class="font-semibold mt-4">
+ЖИ құралдарын сабақта қолданасыз ба?
+</h3>
+
+<label><input type="radio" name="ЖИ" value="Белсенді"> Белсенді қолданамын</label><br> <label><input type="radio" name="ЖИ" value="Бастапқы"> Бастапқы деңгей</label><br> <label><input type="radio" name="ЖИ" value="Үйренемін"> Үйренгім келеді</label>
+
+<h3 class="font-semibold mt-4">Ең пайдалы бөлім</h3>
+<textarea name="Пайдалы" class="border w-full p-2"></textarea>
+
+<h3 class="font-semibold mt-4">Ұсыныстар</h3>
+<textarea name="Ұсыныс" class="border w-full p-2"></textarea>
+
+<button class="btn" type="submit">
+Жауап жіберу
+</button>
+
+</form>
+
+<button onclick="showStats()" class="btn2">
+📊 Статистика
+</button>
+
+<div class="mt-4 text-center">
+<p class="text-sm text-gray-500">QR код арқылы ашу</p>
+<canvas id="qrcode"></canvas>
+</div>
+
+</div>
+
+<div class="card hidden text-center" id="thanks">
+
+<h2 class="text-xl font-bold">Рахмет!</h2>
+<p>Сіздің пікіріңіз сақталды</p>
+
+</div>
+
+<div class="card hidden" id="stats">
+
+<h2 class="text-lg font-bold text-center">
+Жауап статистикасы
+</h2>
+
+<canvas id="chart"></canvas>
+
+<button onclick="location.reload()" class="btn mt-4">
+Артқа
+</button>
+
+</div>
+
+<script>
+
+let stars=document.querySelectorAll(".star")
+let rating=document.getElementById("rating")
+
+stars.forEach(star=>{
+star.onclick=()=>{
+
+let val=star.getAttribute("data")
+
+rating.value=val
+
+stars.forEach(s=>s.classList.remove("active"))
+
+for(let i=0;i<val;i++){
+stars[i].classList.add("active")
+}
+
+}
+})
+
+function showStats(){
+
+let data=JSON.parse(localStorage.getItem("ratings")||"[]")
+
+document.getElementById("formPage").classList.add("hidden")
+document.getElementById("stats").classList.remove("hidden")
+
+let count=[0,0,0,0,0]
+
+data.forEach(r=>{
+count[r-1]++
+})
+
+new Chart(document.getElementById("chart"),{
+
+type:"bar",
+
+data:{
+labels:["1⭐","2⭐","3⭐","4⭐","5⭐"],
+datasets:[{
+data:count
+}]
+}
+
+})
+
+}
+
+document.querySelector("form").addEventListener("submit",e=>{
+
+let r=rating.value
+
+let data=JSON.parse(localStorage.getItem("ratings")||"[]")
+
+data.push(parseInt(r))
+
+localStorage.setItem("ratings",JSON.stringify(data))
+
+})
+
+QRCode.toCanvas(
+document.getElementById("qrcode"),
+window.location.href,
+{width:150}
+)
+
+</script>
+
+</body>
+</html>
